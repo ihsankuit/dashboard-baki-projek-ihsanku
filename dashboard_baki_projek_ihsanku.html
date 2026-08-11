@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Baki Projek Ihsanku (2023-2026)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        accent: {
+                            blue: '#2563eb',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid #e2e8f0; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-500/20 rounded-xl border border-emerald-400/30">
+                    <i class="fa-solid fa-chart-line text-2xl text-emerald-400"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Dashboard Baki Projek Ihsanku</h1>
+                    <p class="text-xs text-emerald-200/80">Pemantauan Kewangan Projek (2023 - 2026)</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="openDataModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-emerald-900 bg-emerald-400 hover:bg-emerald-300 transition-all rounded-lg shadow-sm">
+                    <i class="fa-solid fa-file-csv"></i> Import / Kemaskini Data
+                </button>
+                <button onclick="resetData()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-300 bg-slate-800/80 hover:bg-slate-700 transition-all rounded-lg border border-slate-700">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Income Card -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm border-l-4 border-emerald-500 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Pendapatan (Income)</p>
+                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-income">RM 0.00</h3>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-wallet text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-info text-emerald-500"></i>
+                    <span id="kpi-proj-count">0 Projek Berdaftar</span>
+                </p>
+            </div>
+
+            <!-- Expenses Card -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm border-l-4 border-rose-500 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Perbelanjaan (Expenses)</p>
+                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-expenses">RM 0.00</h3>
+                    </div>
+                    <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
+                        <i class="fa-solid fa-receipt text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
+                    <i class="fa-solid fa-chart-pie text-rose-500"></i>
+                    <span id="kpi-utilization">0% Kadar Penggunaan</span>
+                </p>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm border-l-4 border-blue-500 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Baki Keseluruhan (Balance)</p>
+                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-balance">RM 0.00</h3>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                        <i class="fa-solid fa-scale-balanced text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
+                    <i class="fa-solid fa-vault text-blue-500"></i>
+                    <span>Dana Tersedia</span>
+                </p>
+            </div>
+
+            <!-- Health Status Card -->
+            <div class="glass-card rounded-2xl p-5 shadow-sm border-l-4 border-amber-500 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status Baki Projek</p>
+                        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-status">Sihat</h3>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <i class="fa-solid fa-shield-halved text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
+                    <i class="fa-solid fa-arrows-split-up-and-left text-amber-500"></i>
+                    <span id="kpi-teras-count">0 Teras Aktif</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Search Input -->
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="filterData()" placeholder="Cari nama projek..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                </div>
+
+                <div class="flex flex-wrap md:flex-nowrap gap-3 w-full md:w-auto">
+                    <!-- Teras Filter -->
+                    <div class="w-full sm:w-auto">
+                        <select id="filter-teras" onchange="filterData()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl py-2 px-3 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Teras</option>
+                        </select>
+                    </div>
+
+                    <!-- Min Balance / Condition Filter -->
+                    <div class="w-full sm:w-auto">
+                        <select id="filter-condition" onchange="filterData()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl py-2 px-3 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Status Baki</option>
+                            <option value="POSITIVE">Baki Positif (> RM 0)</option>
+                            <option value="ZERO">Baki Genap / Selesai (RM 0)</option>
+                            <option value="NEGATIVE">Defisit / Terlebih Belanja (< RM 0)</option>
+                        </select>
+                    </div>
+
+                    <!-- Clear Filters -->
+                    <button onclick="clearFilters()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Bar Chart (2 cols) -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Perbandingan Income, Expenses & Balance Mengikut Teras</h2>
+                        <p class="text-xs text-slate-500">Analisis aliran kewangan projek berdasarkan Teras Utama</p>
+                    </div>
+                </div>
+                <div class="relative w-full h-[320px]">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Doughnut Chart (1 col) -->
+            <div class="glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Agihan Baki Projek</h2>
+                        <p class="text-xs text-slate-500">Nisbah Baki mengikut Teras</p>
+                    </div>
+                </div>
+                <div class="relative w-full h-[320px] flex items-center justify-center">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">Senarai Baki Projek Ihsanku</h2>
+                    <p class="text-xs text-slate-500">Paparan terperinci bagi setiap projek berdaftar</p>
+                </div>
+                <div class="text-xs font-semibold text-slate-500" id="table-summary-text">
+                    Menunjukkan 0 daripada 0 projek
+                </div>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 font-semibold text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3.5 px-4 text-center w-12">#</th>
+                            <th class="py-3.5 px-4">Teras</th>
+                            <th class="py-3.5 px-4">Nama Projek</th>
+                            <th class="py-3.5 px-4 text-right">Income (RM)</th>
+                            <th class="py-3.5 px-4 text-right">Expenses (RM)</th>
+                            <th class="py-3.5 px-4 text-right">Balance (RM)</th>
+                            <th class="py-3.5 px-4 text-center">Guna (%)</th>
+                            <th class="py-3.5 px-4 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="project-table-body" class="divide-y divide-slate-100 text-slate-700">
+                        <!-- Dynamic Rows Here -->
+                    </tbody>
+                    <tfoot class="bg-slate-100/90 font-bold text-slate-800 border-t-2 border-slate-300">
+                        <tr>
+                            <td colspan="3" class="py-4 px-4 text-right uppercase tracking-wider text-xs">Jumlah Keseluruhan:</td>
+                            <td class="py-4 px-4 text-right text-emerald-700" id="foot-total-income">RM 0.00</td>
+                            <td class="py-4 px-4 text-right text-rose-700" id="foot-total-expenses">RM 0.00</td>
+                            <td class="py-4 px-4 text-right text-blue-700" id="foot-total-balance">RM 0.00</td>
+                            <td class="py-4 px-4 text-center text-slate-600" id="foot-avg-utilization">0%</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2023 - 2026 Ihsanku - Dashboard Pemantauan Baki Projek Kewangan</p>
+        </div>
+    </footer>
+
+    <!-- Modal Import Data -->
+    <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 relative">
+            <button onclick="closeDataModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="flex items-center gap-3 border-b pb-3 border-slate-100">
+                <div class="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
+                    <i class="fa-solid fa-file-csv text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800">Kemaskini / Tampal Data Google Sheet</h3>
+                    <p class="text-xs text-slate-500">Salin data dari Google Sheet (Tabular/TSV/CSV) dan tampal di bawah.</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-semibold text-slate-600 uppercase">Format yang disokong: TERAS | PROJEK | INCOME | EXPENCES | BALANCE</label>
+                <textarea id="raw-data-input" rows="8" class="w-full p-3 border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Teras	Projek	Income	Expenses	Balance
+Pendidikan	Projek Biasiswa	100000	60000	40000
+Kebajikan	Tabung Kasih	80000	75000	5000"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeDataModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                <button onclick="processPastedData()" class="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm">Kemaskini Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Sample baseline data based on Ihsanku 2023-2026 structure
+        const initialProjectsData = [
+            { teras: "Pendidikan", projek: "Projek Biasiswa Ihsanku 2023-2024", income: 150000, expenses: 110000, balance: 40000 },
+            { teras: "Pendidikan", projek: "Bantuan Peralatan Sekolah & Digital", income: 85000, expenses: 72000, balance: 13000 },
+            { teras: "Kebajikan", projek: "Program Foodbank & Dapur Ihsan", income: 200000, expenses: 185000, balance: 15000 },
+            { teras: "Kebajikan", projek: "Sumbangan Bencana & Emergency Relief", income: 120000, expenses: 95000, balance: 25000 },
+            { teras: "Pembangunan", projek: "Naik Taraf Pusat Komuniti Ihsanku", income: 300000, expenses: 240000, balance: 60000 },
+            { teras: "Pembangunan", projek: "Infrastruktur Bekalan Air Luar Bandar", income: 180000, expenses: 165000, balance: 15000 },
+            { teras: "Kesihatan", projek: "Klinik Bergerak & Pemeriksaan Percuma", income: 95000, expenses: 80000, balance: 15000 },
+            { teras: "Dakwah & Belia", projek: "Kem Kepimpinan & Syiar Ihsan 2024-2025", income: 60000, expenses: 45000, balance: 15000 },
+            { teras: "Ekonomi", projek: "Program Keusahawanan Mikro Asnaf", income: 110000, expenses: 85000, balance: 25000 },
+            { teras: "Ekonomi", projek: "Bengkel Kemahiran & Latihan Teknikal", income: 75000, expenses: 62000, balance: 13000 }
+        ];
+
+        let currentData = [...initialProjectsData];
+        let barChartInstance = null;
+        let pieChartInstance = null;
+
+        function formatRM(val) {
+            return "RM " + Number(val || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function initTerasFilter() {
+            const terasSet = new Set(currentData.map(d => d.teras.trim()));
+            const select = document.getElementById('filter-teras');
+            select.innerHTML = '<option value="ALL">Semua Teras</option>';
+            terasSet.forEach(t => {
+                if(t) {
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = t;
+                    select.appendChild(opt);
+                }
+            });
+        }
+
+        function renderDashboard() {
+            const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+            const selectedTeras = document.getElementById('filter-teras').value;
+            const selectedCond = document.getElementById('filter-condition').value;
+
+            // Filter logic
+            const filteredData = currentData.filter(item => {
+                const matchesSearch = item.projek.toLowerCase().includes(searchVal) || item.teras.toLowerCase().includes(searchVal);
+                const matchesTeras = (selectedTeras === 'ALL') || (item.teras === selectedTeras);
+                
+                let matchesCond = true;
+                if(selectedCond === 'POSITIVE') matchesCond = item.balance > 0;
+                else if(selectedCond === 'ZERO') matchesCond = item.balance === 0;
+                else if(selectedCond === 'NEGATIVE') matchesCond = item.balance < 0;
+
+                return matchesSearch && matchesTeras && matchesCond;
+            });
+
+            // Calculate Metrics
+            let totalIncome = 0;
+            let totalExpenses = 0;
+            let totalBalance = 0;
+
+            filteredData.forEach(d => {
+                totalIncome += d.income;
+                totalExpenses += d.expenses;
+                totalBalance += d.balance;
+            });
+
+            const utilRate = totalIncome > 0 ? ((totalExpenses / totalIncome) * 100).toFixed(1) : 0;
+            const activeTerasCount = new Set(filteredData.map(d => d.teras)).size;
+
+            // Update KPI elements
+            document.getElementById('kpi-income').textContent = formatRM(totalIncome);
+            document.getElementById('kpi-expenses').textContent = formatRM(totalExpenses);
+            document.getElementById('kpi-balance').textContent = formatRM(totalBalance);
+            document.getElementById('kpi-proj-count').textContent = `${filteredData.length} Projek Berdaftar`;
+            document.getElementById('kpi-utilization').textContent = `${utilRate}% Kadar Penggunaan`;
+            document.getElementById('kpi-teras-count').textContent = `${activeTerasCount} Teras Aktif`;
+            
+            const statusElem = document.getElementById('kpi-status');
+            if(totalBalance < 0) {
+                statusElem.textContent = "Defisit";
+                statusElem.className = "text-2xl font-extrabold text-rose-600 mt-1";
+            } else if(utilRate > 90) {
+                statusElem.textContent = "Hampir Selesai";
+                statusElem.className = "text-2xl font-extrabold text-amber-600 mt-1";
+            } else {
+                statusElem.textContent = "Sihat / Stabil";
+                statusElem.className = "text-2xl font-extrabold text-emerald-600 mt-1";
+            }
+
+            // Render Table
+            const tbody = document.getElementById('project-table-body');
+            tbody.innerHTML = '';
+
+            filteredData.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-colors";
+                
+                const util = item.income > 0 ? Math.min(100, Math.round((item.expenses / item.income) * 100)) : 0;
+                let statusBadge = '';
+                
+                if(item.balance < 0) {
+                    statusBadge = `<span class="px-2.5 py-1 bg-rose-100 text-rose-700 text-xs font-semibold rounded-full">Defisit</span>`;
+                } else if(util >= 90) {
+                    statusBadge = `<span class="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">Tinggi</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">Aktif</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 text-center font-medium text-slate-400 text-xs">${index + 1}</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-800">${item.teras}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-900">${item.projek}</td>
+                    <td class="py-3.5 px-4 text-right font-semibold text-emerald-600">${formatRM(item.income)}</td>
+                    <td class="py-3.5 px-4 text-right font-semibold text-rose-600">${formatRM(item.expenses)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-blue-600">${formatRM(item.balance)}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="text-xs font-medium text-slate-600">${util}%</span>
+                            <div class="w-12 bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-emerald-500 h-full" style="width: ${util}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Footer Totals
+            document.getElementById('foot-total-income').textContent = formatRM(totalIncome);
+            document.getElementById('foot-total-expenses').textContent = formatRM(totalExpenses);
+            document.getElementById('foot-total-balance').textContent = formatRM(totalBalance);
+            document.getElementById('foot-avg-utilization').textContent = `${utilRate}%`;
+            document.getElementById('table-summary-text').textContent = `Menunjukkan ${filteredData.length} daripada ${currentData.length} projek`;
+
+            // Update Charts
+            updateCharts(filteredData);
+        }
+
+        function updateCharts(data) {
+            // Group by Teras
+            const terasMap = {};
+            data.forEach(item => {
+                if(!terasMap[item.teras]) {
+                    terasMap[item.teras] = { income: 0, expenses: 0, balance: 0 };
+                }
+                terasMap[item.teras].income += item.income;
+                terasMap[item.teras].expenses += item.expenses;
+                terasMap[item.teras].balance += item.balance;
+            });
+
+            const labels = Object.keys(terasMap);
+            const incomeData = labels.map(l => terasMap[l].income);
+            const expensesData = labels.map(l => terasMap[l].expenses);
+            const balanceData = labels.map(l => terasMap[l].balance);
+
+            // Bar Chart
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            if(barChartInstance) barChartInstance.destroy();
+
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Income (RM)', data: incomeData, backgroundColor: '#22c55e', borderRadius: 6 },
+                        { label: 'Expenses (RM)', data: expensesData, backgroundColor: '#f43f5e', borderRadius: 6 },
+                        { label: 'Balance (RM)', data: balanceData, backgroundColor: '#2563eb', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatRM(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { ticks: { callback: value => 'RM ' + (value/1000) + 'k' } }
+                    }
+                }
+            });
+
+            // Pie Chart
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            if(pieChartInstance) pieChartInstance.destroy();
+
+            pieChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: balanceData.map(v => Math.max(0, v)),
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#6366f1'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + formatRM(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function filterData() {
+            renderDashboard();
+        }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-teras').value = 'ALL';
+            document.getElementById('filter-condition').value = 'ALL';
+            renderDashboard();
+        }
+
+        function openDataModal() {
+            document.getElementById('dataModal').classList.remove('hidden');
+            document.getElementById('dataModal').classList.add('flex');
+        }
+
+        function closeDataModal() {
+            document.getElementById('dataModal').classList.add('hidden');
+            document.getElementById('dataModal').classList.remove('flex');
+        }
+
+        function processPastedData() {
+            const rawText = document.getElementById('raw-data-input').value.trim();
+            if(!rawText) {
+                alert('Sila masukkan data terlebih dahulu.');
+                return;
+            }
+
+            const lines = rawText.split('\n');
+            const newProjects = [];
+
+            lines.forEach((line, idx) => {
+                const cols = line.split(/\t|,|;/).map(c => c.trim().replace(/^"|"$/g, ''));
+                if(cols.length >= 5) {
+                    // Skip header if matches
+                    if(cols[0].toLowerCase().includes('teras') || cols[2].toLowerCase().includes('income')) return;
+
+                    const teras = cols[0] || 'Lain-lain';
+                    const projek = cols[1] || `Projek ${idx}`;
+                    const income = parseFloat(cols[2].replace(/[^0-9.-]+/g,"")) || 0;
+                    const expenses = parseFloat(cols[3].replace(/[^0-9.-]+/g,"")) || 0;
+                    let balance = parseFloat(cols[4].replace(/[^0-9.-]+/g,""));
+                    if(isNaN(balance)) balance = income - expenses;
+
+                    newProjects.push({ teras, projek, income, expenses, balance });
+                }
+            });
+
+            if(newProjects.length > 0) {
+                currentData = newProjects;
+                initTerasFilter();
+                renderDashboard();
+                closeDataModal();
+                alert(`Berjaya mengemaskini ${newProjects.length} projek!`);
+            } else {
+                alert('Format data tidak sah. Pastikan mengandungi 5 lajur: Teras, Projek, Income, Expenses, Balance.');
+            }
+        }
+
+        function resetData() {
+            if(confirm('Adakah anda pasti mahu menetapkan semula ke data asal?')) {
+                currentData = [...initialProjectsData];
+                initTerasFilter();
+                renderDashboard();
+            }
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initTerasFilter();
+            renderDashboard();
+        });
+    </script>
+</body>
+</html>
