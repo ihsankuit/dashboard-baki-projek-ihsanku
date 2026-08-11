@@ -42,7 +42,6 @@
                     <p class="text-xs text-emerald-200/80">Pemantauan Kewangan Projek (2023 - 2026)</p>
                 </div>
             </div>
-            <!-- READ-ONLY: Only Refresh button remains -->
             <button onclick="loadDataFromSheet()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-emerald-900 bg-emerald-400 hover:bg-emerald-300 transition-all rounded-lg shadow-sm">
                 <i class="fa-solid fa-rotate"></i> Muat Semula Data
             </button>
@@ -50,7 +49,6 @@
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
-
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <div class="glass-card rounded-2xl p-5 shadow-sm border-l-4 border-emerald-500 hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between">
@@ -200,30 +198,40 @@
         async function loadDataFromSheet() {
             showLoading(true);
             try {
-                // Simple GET, no custom headers = no CORS preflight
                 const res = await fetch(API_URL);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const result = await res.json();
                 if (result.success) onDataLoaded(result.data);
                 else onError({ message: result.error });
             } catch (err) {
-                // CORS blocked? Fall back to JSONP (script tags ignore CORS)
+                console.warn('Fetch blocked by CORS, falling back to JSONP...');
                 loadViaJSONP();
             }
         }
 
         function loadViaJSONP() {
             const cbName = 'ihsanku_cb_' + Date.now();
+            
+            // 10 second timeout safety net
+            let timeout = setTimeout(() => {
+                onError({ message: 'JSONP Timeout: Ensure Apps Script Deployment Access is set to "Anyone" (not "Anyone with Google account").' });
+            }, 10000);
+
             window[cbName] = function(result) {
+                clearTimeout(timeout);
                 delete window[cbName];
                 document.getElementById(cbName)?.remove();
-                if (result.success) onDataLoaded(result.data);
-                else onError({ message: result.error });
+                if (result && result.success) onDataLoaded(result.data);
+                else onError({ message: (result && result.error) || 'Data format error' });
             };
 
             const s = document.createElement('script');
             s.id = cbName;
             s.src = API_URL + '?callback=' + cbName;
-            s.onerror = () => onError({ message: 'CORS & JSONP both failed' });
+            s.onerror = function() {
+                clearTimeout(timeout);
+                onError({ message: 'CORS & JSONP both failed. Check network or deployment settings.' });
+            };
             document.body.appendChild(s);
         }
 
