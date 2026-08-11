@@ -194,12 +194,23 @@
         let barChartInstance = null;
         let pieChartInstance = null;
 
-        function loadDataFromSheet() {
+        // PASTE YOUR /exec URL HERE
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzkJtRqt-pRfPs5uGR-V0qaqWAlLtOyFRPVUfTlILOZi7mAVHneyatf_EtXEvB3s2vo/exec';
+
+        async function loadDataFromSheet() {
             showLoading(true);
-            google.script.run
-                .withSuccessHandler(onDataLoaded)
-                .withFailureHandler(onError)
-                .getProjectData();
+            try {
+                const response = await fetch(API_URL + '?action=getData');
+                const result = await response.json();
+                
+                if (result.success) {
+                    onDataLoaded(result.data);
+                } else {
+                    onError({ message: result.error || 'Unknown error' });
+                }
+            } catch (err) {
+                onError({ message: err.message || 'Network error' });
+                        }
         }
 
         function onDataLoaded(data) {
