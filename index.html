@@ -200,17 +200,31 @@
         async function loadDataFromSheet() {
             showLoading(true);
             try {
-                const response = await fetch(API_URL + '?action=getData');
-                const result = await response.json();
-                
-                if (result.success) {
-                    onDataLoaded(result.data);
-                } else {
-                    onError({ message: result.error || 'Unknown error' });
-                }
+                // Simple GET, no custom headers = no CORS preflight
+                const res = await fetch(API_URL);
+                const result = await res.json();
+                if (result.success) onDataLoaded(result.data);
+                else onError({ message: result.error });
             } catch (err) {
-                onError({ message: err.message || 'Network error' });
-                        }
+                // CORS blocked? Fall back to JSONP (script tags ignore CORS)
+                loadViaJSONP();
+            }
+        }
+
+        function loadViaJSONP() {
+            const cbName = 'ihsanku_cb_' + Date.now();
+            window[cbName] = function(result) {
+                delete window[cbName];
+                document.getElementById(cbName)?.remove();
+                if (result.success) onDataLoaded(result.data);
+                else onError({ message: result.error });
+            };
+
+            const s = document.createElement('script');
+            s.id = cbName;
+            s.src = API_URL + '?callback=' + cbName;
+            s.onerror = () => onError({ message: 'CORS & JSONP both failed' });
+            document.body.appendChild(s);
         }
 
         function onDataLoaded(data) {
